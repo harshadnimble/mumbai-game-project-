@@ -294,7 +294,7 @@ const P=(la,lo)=>[(lo-LON0)*10520,-(la-LAT0)*11100];
 
 /* ───────── renderer ───────── */
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'})}catch(e){fail('This browser could not start 3D graphics (WebGL 2). Update the browser, or open the page in Chrome or Safari.');up=true;throw e}
-let dpr=LV?1:Math.min(devicePixelRatio||1,1.5);const SM=[2048,1024,512][LV];
+let dpr=Math.min(devicePixelRatio||1,LV>1?1.25:2);const SM=[3072,1536,1024][LV];
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);
  if(document.hidden){document.addEventListener('visibilitychange',()=>location.reload(),{once:true});return} // the phone reclaimed it in the background
  if(LV===1&&!/[?&]lite=/.test(location.search)){store('mumbaiLite','1');location.reload()}else fail('The graphics stopped, usually because the device ran out of memory. Close other tabs and apps, then reload.')});
@@ -473,9 +473,9 @@ for(const[a,b,w]of BEACH){const p=coastPath(a,b,-w/2+1);addMesh(ribbon(p,w+2,(x,
 /* ───────── roads & rails ───────── */
 function tex(w,h,f,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(rx)t.repeat.set(rx,ry);return t}
 const noise=(g,w,h,n,a)=>{for(let i=0;i<n;i++){g.fillStyle=R()<.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a})`;g.fillRect(R()*w,R()*h,1+R()*3,1+R()*5)}};
-const roadTex=lanes=>tex(LV?128:256,LV?256:512,(g,w,h)=>{
+const roadTex=lanes=>tex(256,512,(g,w,h)=>{
  g.fillStyle='#2f3136';g.fillRect(0,0,w,h);
- noise(g,w,h,LV?700:2200,.06);
+ noise(g,w,h,LV?1600:2600,.06);
  // subtle darker tyre-wear tracks per lane
  const half=w/2-18;
  g.fillStyle='rgba(0,0,0,.14)';
@@ -1892,7 +1892,7 @@ const fogL=[...lamps.map(l=>[l[0]+cos(l[3])*.5,l[1]+1.52,l[2]-sin(l[3])*.5,1,C(0
 function fogLights(T){if(LV||T<fogAt||U.uNight.value<.2)return;fogAt=T+.12;const c=camera.position;camera.getWorldDirection(_t1);const best=[];let worst=1e9;for(const f of fogL){const dx=f[0]-c.x,dz=f[2]-c.z,dy=f[1]-c.y;let d=dx*dx+dz*dz+dy*dy;if(d>14400)continue;if(dx*_t1.x+dz*_t1.z<-2)d=d*6+30;if(best.length<18||d<worst){let i=best.length;while(i>0&&best[i-1][0]>d)i--;best.splice(i,0,[d,f]);if(best.length>18)best.pop();worst=best[best.length-1][0]}}
  const u=atmos.mx.uniforms,far=best.length===18?Math.sqrt(worst):120;for(let i=0;i<18;i++){const b=best[i];if(!b){u.uLP.value[i].set(0,-999,0,0);continue}const f=b[1];u.uLP.value[i].set(f[0],f[1],f[2],f[3]*clamp((far-Math.sqrt(b[0]))/(far*.3),0,1));u.uLC.value[i].set(f[4].r,f[4].g,f[4].b)}}
 let quality=LV?0:2;atmos.on=!LV;bloom.enabled=LV<2;
-function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.8?62:48;camera.updateProjectionMatrix();renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight);if(!LV){composer.setPixelRatio(dpr);composer.setSize(innerWidth,innerHeight);const k=dpr*(quality>1?.6:.35);refRT.setSize(Math.max(64,innerWidth*k|0),Math.max(64,innerHeight*k|0))}}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.8?62:48;camera.updateProjectionMatrix();renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(dpr);composer.setSize(innerWidth,innerHeight);const k=dpr*(quality>1?.6:.4);refRT.setSize(Math.max(128,innerWidth*k|0),Math.max(128,innerHeight*k|0))}
 addEventListener('resize',resize);
 
 /* ───────── UI & camera ───────── */
@@ -2585,16 +2585,17 @@ function labels(){if(!showLab||(LV&&(labTick++&1)))return;camera.updateMatrixWor
  for(const{l,d}of a){pv.copy(l.pos).project(camera);const x=(pv.x*.5+.5)*W,y=(-pv.y*.5+.5)*Hh;let ok=pv.z<1&&d<1100&&d>8&&x>-40&&x<W+40&&y>0&&y<Hh&&(!ride||(ride.metro&&l.st&&d<260));if(ok){const w=l.w||l.en.length*3.8+14;for(const u of used)if(abs(u[0]-x)<u[2]+w&&abs(u[1]-y)<24){ok=false;break}if(ok)used.push([x,y,w])}
   l.el.style.display=ok?'':'none';if(ok)l.el.style.transform=`translate(${x.toFixed(1)}px,${(y-12).toFixed(1)}px) translate(-50%,-100%)`}}
 let lodAt=0;function lod(T){if(T<lodAt)return;lodAt=T+(LV?.4:.2);const c=camera.position;for(const m of lodT)m.userData.hi=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV?10:quality>1?45:25),m.geometry=m.userData.hi?treeHi:treeLo;for(const m of lodP)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<[170,80,40][LV];if(LV)for(const m of lodT)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV>1?200:420)}
-let refTick=0,fpsAcc=0,fpsCnt=0,fpsLast=0,useDirect=LV>0,gamePaused=false;
+let refTick=0,fpsAcc=0,fpsCnt=0,fpsLast=0,useDirect=LV>1,gamePaused=false;
 const GFX_NAMES=['LOW','MED','HIGH'];
 let gfxPreset=LV>=2?0:LV===1?1:2;
 function setGfxPreset(p){
  gfxPreset=clamp(p|0,0,2);
  const btn=$('#topGfx');if(btn)btn.textContent=GFX_NAMES[gfxPreset];
  document.querySelectorAll('[data-gfx]').forEach(el=>el.classList.toggle('active',+el.dataset.gfx===gfxPreset));
- if(gfxPreset===0){dpr=LV?.82:1;quality=0;useDirect=true;renderer.shadowMap.enabled=false}
- else if(gfxPreset===1){dpr=LV?1:Math.min(devicePixelRatio||1,1.25);quality=LV?0:1;useDirect=LV>0;renderer.shadowMap.enabled=true}
- else{dpr=Math.min(devicePixelRatio||1,LV?1.25:1.5);quality=LV?1:2;useDirect=LV>0;renderer.shadowMap.enabled=true}
+ const native=devicePixelRatio||1;
+ if(gfxPreset===0){dpr=Math.min(native,1.25);quality=0;useDirect=true;renderer.shadowMap.enabled=true}
+ else if(gfxPreset===1){dpr=Math.min(native,1.5);quality=LV?0:1;useDirect=LV>1;renderer.shadowMap.enabled=true}
+ else{dpr=Math.min(native,2);quality=LV?1:2;useDirect=LV>1;renderer.shadowMap.enabled=true}
  atmos.on=!useDirect&&quality>0;resize();shadowDirty=true;
 }
 function togglePause(force){
@@ -2742,7 +2743,7 @@ try{frame()}catch(e){fail('The scene could not start: '+e.message);throw e}
 up=true;renderer.setAnimationLoop(frame);if(LV)setTimeout(()=>store('mumbaiBusy',null),12000);
 $('#loadBar').style.width='100%';$('#lPct').textContent='100%';$('#lmsg').textContent='Ready to explore Mumbai';
 const pb=$('#playBtn');
-if(LV){pb.style.display='inline-block';pb.onclick=()=>{startSound();snd.A.resume();$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),500)}}
+if(LV){pb.style.display='inline-block';pb.onclick=()=>{try{startSound();if(snd.A&&snd.A.state==='suspended')snd.A.resume()}catch(e){console.warn('Audio init skipped:',e)}$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),500)}}
 else{$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),600)}
 </script>
 </body>
