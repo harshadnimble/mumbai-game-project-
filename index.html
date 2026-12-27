@@ -2645,7 +2645,7 @@ function labels(){if(!showLab||(LV&&(labTick++&1)))return;camera.updateMatrixWor
  for(const{l,d}of a){pv.copy(l.pos).project(camera);const x=(pv.x*.5+.5)*W,y=(-pv.y*.5+.5)*Hh;let ok=pv.z<1&&d<1100&&d>8&&x>-40&&x<W+40&&y>0&&y<Hh&&(!ride||(ride.metro&&l.st&&d<260));if(ok){const w=l.w||l.en.length*3.8+14;for(const u of used)if(abs(u[0]-x)<u[2]+w&&abs(u[1]-y)<24){ok=false;break}if(ok)used.push([x,y,w])}
   l.el.style.display=ok?'':'none';if(ok)l.el.style.transform=`translate(${x.toFixed(1)}px,${(y-12).toFixed(1)}px) translate(-50%,-100%)`}}
 let lodAt=0;function lod(T){if(T<lodAt)return;lodAt=T+(LV?.4:.2);const c=camera.position;for(const m of lodT)m.userData.hi=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV?10:quality>1?45:25),m.geometry=m.userData.hi?treeHi:treeLo;for(const m of lodP)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<[170,80,40][LV];if(LV)for(const m of lodT)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV>1?200:420)}
-let refTick=0,fpsAcc=0,fpsCnt=0,fpsLast=0,useDirect=LV>1,gamePaused=false;
+let refTick=0,fpsAcc=0,fpsCnt=0,fpsLast=0,useDirect=LV>0,gamePaused=false;
 const GFX_NAMES=['LOW','MED','HIGH'];
 let gfxPreset=LV>=2?0:LV===1?1:2;
 function setGfxPreset(p){
@@ -2654,8 +2654,8 @@ function setGfxPreset(p){
  document.querySelectorAll('[data-gfx]').forEach(el=>el.classList.toggle('active',+el.dataset.gfx===gfxPreset));
  const native=devicePixelRatio||1;
  if(gfxPreset===0){dpr=Math.min(native,1.25);quality=0;useDirect=true;renderer.shadowMap.enabled=true}
- else if(gfxPreset===1){dpr=Math.min(native,1.5);quality=LV?0:1;useDirect=LV>1;renderer.shadowMap.enabled=true}
- else{dpr=Math.min(native,2);quality=LV?1:2;useDirect=LV>1;renderer.shadowMap.enabled=true}
+ else if(gfxPreset===1){dpr=Math.min(native,1.5);quality=LV?0:1;useDirect=LV>0;renderer.shadowMap.enabled=true}
+ else{dpr=Math.min(native,2);quality=LV?1:2;useDirect=LV>0;renderer.shadowMap.enabled=true}
  atmos.on=!useDirect&&quality>0;resize();shadowDirty=true;
 }
 function togglePause(force){
