@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Mumbai 3D City</title>
 <meta name="description" content="Explore Mumbai in 3D in your browser: landmarks, metro, local trains, traffic, monsoon and music. Free and open source.">
 <meta property="og:title" content="Mumbai 3D City">
@@ -11,6 +11,9 @@
 <meta property="og:url" content="https://sphotoedit.github.io/Mumbai-3D-City/">
 <meta property="og:image" content="https://sphotoedit.github.io/Mumbai-3D-City/screenshots/01-gateway.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -103,8 +106,8 @@ button{touch-action:manipulation}
  body:has(#ctl.open) #board{display:block}#hint{left:25%;right:25%}
 }
 /* ───────── bike game HUD ───────── */
-#bBike,#bCar,#bSuv,#bPlane{font-weight:700;border-color:rgba(247,200,30,.55)!important;color:var(--board)}
-#bBike[aria-pressed=true],#bCar[aria-pressed=true],#bSuv[aria-pressed=true],#bPlane[aria-pressed=true]{color:var(--ink)}
+#bBike,#bCar,#bSuv,#bAuto,#bPlane{font-weight:700;border-color:rgba(247,200,30,.55)!important;color:var(--board)}
+#bBike[aria-pressed=true],#bCar[aria-pressed=true],#bSuv[aria-pressed=true],#bAuto[aria-pressed=true],#bPlane[aria-pressed=true]{color:var(--ink)}
 body.biking #board{display:none!important}
 .bt-btn.fly-only{display:none}
 body.flying .bt-btn.fly-only{display:grid}
@@ -135,24 +138,57 @@ body.biking:not(.clean) #bikeKeys{display:block}
 #bikeToast.hit{background:#e53935;color:#fff}
 #bikeFlash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 48%,rgba(229,57,53,.42) 100%);opacity:0;transition:opacity .15s;z-index:6}
 #bikeFlash.on{opacity:1}
-#bikeTouch{display:none;position:fixed;left:12px;right:12px;bottom:104px;justify-content:space-between;align-items:flex-end;z-index:7;pointer-events:none}
+#bikeTouch{display:none;position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));justify-content:space-between;align-items:flex-end;z-index:7;pointer-events:none}
+#bikeTopBar{display:none;position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));justify-content:space-between;align-items:center;gap:6px;z-index:8;pointer-events:none}
+body.biking:not(.clean) #bikeTopBar{display:flex}
+.bt-pill{pointer-events:auto;background:rgba(14,17,21,.76);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);color:#f3f1ea;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.bt-pill b{color:var(--board)}
+.bt-pill button{font-size:12px;font-weight:700;padding:2px 6px;border-radius:99px;background:rgba(255,255,255,.1);color:#fff}
+.bt-pill button.on{background:var(--board);color:var(--ink)}
+.bt-pill button.exit{color:#ff8a70;background:rgba(255,90,54,.16)}
+#pauseOverlay{display:none;position:fixed;inset:0;background:rgba(10,12,16,.72);backdrop-filter:blur(8px);z-index:20;place-content:center;text-align:center}
+#pauseOverlay.open{display:grid}
+.po-card{background:rgba(18,22,26,.94);border:1px solid rgba(247,200,30,.45);border-radius:12px;padding:22px 26px;min-width:250px;box-shadow:0 16px 48px rgba(0,0,0,.55)}
+.po-card h2{margin:0 0 12px;font-size:22px;color:var(--board)}
+.po-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 16px}
+.po-presets button{border:1px solid var(--line);border-radius:6px;padding:7px 4px;font-size:12px;font-weight:700}
+.po-presets button.active{background:var(--board);color:var(--ink);border-color:var(--board)}
+.po-actions{display:flex;gap:8px;justify-content:center}
+.po-actions button{border-radius:8px;padding:9px 18px;font-weight:800;font-size:14px;background:var(--board);color:var(--ink)}
+.po-actions button.alt{background:rgba(255,255,255,.12);color:#fff}
+body.biking{user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 body.biking:not(.clean) #bikeTouch{display:none}
 @media(pointer:coarse),(max-width:720px){
  body.biking:not(.clean) #bikeTouch{display:flex}
  body.biking #ctl{display:none}
  body.biking #route{display:none}
+ body.biking #dot{display:none}
  #bikeKeys{display:none!important}
- #bikeHud{bottom:10px;left:8px;right:8px;transform:none;justify-content:center}
- .bh-card{padding:7px 10px;gap:9px;width:100%;justify-content:space-between}
- .bh-speed{min-width:76px;padding:4px 8px}.bh-speed b{font-size:24px}
+ #bikeHud{bottom:calc(8px + env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));transform:none;justify-content:center}
+ .bh-card{padding:6px 10px;gap:8px;width:100%;justify-content:space-between;background:rgba(14,17,21,.8);border-radius:10px}
+ .bh-speed{min-width:68px;padding:4px 6px}.bh-speed b{font-size:22px}
+ .bh-gear{font-size:16px;min-width:28px;padding:3px 5px}
  .bh-meta{min-width:0;flex:1}
- .bh-actions button{padding:4px 7px;font-size:11px}
+ .bh-road{display:none}
+ .bh-stats{font-size:11px;gap:8px}
+ .bh-actions button{padding:5px 7px;font-size:11px;min-height:28px}
+ #bhExit{display:none}
+ #fpsBadge{left:auto;right:max(8px,env(safe-area-inset-right));bottom:auto;top:calc(48px + env(safe-area-inset-top));font-size:10px;padding:3px 6px}
 }
-.bt-grp{display:flex;gap:8px;pointer-events:auto}
-.bt-btn{width:54px;height:54px;border-radius:50%;background:rgba(18,22,26,.78);border:2px solid rgba(255,255,255,.32);color:#fff;font-size:18px;font-weight:800;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none}
-.bt-btn.go{background:rgba(247,200,30,.9);color:var(--ink);border-color:var(--ink)}
-.bt-btn.boost{background:rgba(255,90,54,.86);border-color:#fff}
-.bt-btn:active,.bt-btn.held{transform:scale(.92);filter:brightness(1.15)}
+@media(max-height:480px) and (orientation:landscape){
+ #bikeTouch{bottom:calc(16px + env(safe-area-inset-bottom))}
+ #bikeHud{bottom:calc(6px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);max-width:340px}
+ .bt-btn{width:46px;height:46px;font-size:16px}
+}
+.bt-grp{display:flex;gap:8px;pointer-events:auto;align-items:center}
+.bt-btn{width:52px;height:52px;border-radius:50%;background:rgba(14,17,21,.62);backdrop-filter:blur(8px);border:1.5px solid rgba(255,255,255,.28);color:#fff;font-size:17px;font-weight:800;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:none;transition:transform .08s ease,background .12s ease;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.bt-btn.go{background:rgba(247,200,30,.86);color:var(--ink);border-color:rgba(255,255,255,.65);width:58px;height:58px}
+.bt-btn.boost{background:rgba(255,90,54,.84);border-color:rgba(255,255,255,.75);width:50px;height:50px}
+.bt-btn:active,.bt-btn.held{transform:scale(.9);filter:brightness(1.18)}
+.load-bar{width:min(260px,74vw);height:6px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin:14px auto 6px}
+.load-bar i{display:block;height:100%;width:12%;background:linear-gradient(90deg,#f7c81e,#ff7a1f);transition:width .25s ease}
+#lPct{font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.06em;margin:0}
+#playBtn{display:none;margin:16px auto 0;background:var(--board);color:var(--ink);font-weight:800;font-size:18px;padding:10px 34px;border-radius:99px;box-shadow:0 6px 24px rgba(247,200,30,.35);cursor:pointer}
 #fpsBadge{position:fixed;left:16px;bottom:16px;display:none;background:rgba(14,17,21,.78);border:1px solid var(--line);color:#5dff8a;font:700 12px/1 Mukta,monospace;padding:5px 9px;border-radius:4px;z-index:8;pointer-events:none;font-variant-numeric:tabular-nums}
 body.biking:not(.clean) #fpsBadge{display:block}
 </style>
@@ -165,7 +201,7 @@ body.biking:not(.clean) #fpsBadge{display:block}
 <section id="ctl" aria-label="View controls">
  <div id="clock"><output id="tm"></output><span id="sky"></span><button id="more" aria-expanded="false" aria-controls="ctl">Controls</button></div>
  <input id="time" type="range" min="0" max="24" step="0.05" aria-label="Time of day">
- <div class="row" style="grid-template-columns:repeat(4,1fr)"><button id="bBike" aria-pressed="false">Bike</button><button id="bCar" aria-pressed="false">Car</button><button id="bSuv" aria-pressed="false" title="Red SUV rainy night drive">SUV</button><button id="bPlane" aria-pressed="false">Plane</button></div>
+ <div class="row" style="grid-template-columns:repeat(5,1fr)"><button id="bBike" aria-pressed="false">Bike</button><button id="bCar" aria-pressed="false">Car</button><button id="bSuv" aria-pressed="false" title="Red SUV rainy night drive">SUV</button><button id="bAuto" aria-pressed="false" title="Drive Mumbai auto-rickshaw">Auto</button><button id="bPlane" aria-pressed="false">Plane</button></div>
  <div class="row"><button id="bCine" aria-pressed="false" style="grid-column:1/3">Rainy night</button><button id="bMetro" aria-pressed="false">Ride metro</button></div>
  <div class="row"><button id="bRain" aria-pressed="false">Monsoon</button><button id="bCycle" aria-pressed="false">Run clock</button><button id="bLab" aria-pressed="true">Labels</button></div>
  <div class="row"><button id="bTour" aria-pressed="false">Tour</button><button id="bTrain" aria-pressed="false">Ride train</button><button id="bTaxi" aria-pressed="false">Ride taxi</button></div>
@@ -178,6 +214,29 @@ body.biking:not(.clean) #fpsBadge{display:block}
 <div id="bikeToast" role="status" aria-live="polite"></div>
 <div id="bikeFlash"></div>
 <div id="fpsBadge">-- FPS</div>
+<div id="bikeTopBar" aria-label="Game top bar">
+ <div class="bt-pill"><b id="topRoad">Marine Drive</b></div>
+ <div class="bt-pill">
+  <button id="topGfx" title="Graphics quality preset">MED</button>
+  <button id="topPause" title="Pause / Resume">⏸</button>
+  <button id="topExit" class="exit" title="Exit vehicle">✕</button>
+ </div>
+</div>
+<div id="pauseOverlay" role="dialog" aria-modal="true" aria-label="Paused">
+ <div class="po-card">
+  <h2>PAUSED</h2>
+  <div style="font-size:12px;color:var(--dim)">Graphics preset</div>
+  <div class="po-presets">
+   <button data-gfx="0">LOW</button>
+   <button data-gfx="1">MED</button>
+   <button data-gfx="2">HIGH</button>
+  </div>
+  <div class="po-actions">
+   <button id="poResume">Resume</button>
+   <button id="poExit" class="alt">Exit</button>
+  </div>
+ </div>
+</div>
 <div id="bikeTouch" aria-label="Bike touch controls">
  <div class="bt-grp"><button class="bt-btn" data-bk="left" aria-label="Steer left">◀</button><button class="bt-btn" data-bk="right" aria-label="Steer right">▶</button></div>
  <div class="bt-grp"><button class="bt-btn fly-only" data-bk="down" aria-label="Descend">▼</button><button class="bt-btn fly-only" data-bk="up" aria-label="Climb">▲</button><button class="bt-btn" data-bk="brake" aria-label="Brake">■</button><button class="bt-btn boost" data-bk="boost" aria-label="Nitro">⚡</button><button class="bt-btn go" data-bk="gas" aria-label="Accelerate">▲</button></div>
@@ -198,7 +257,7 @@ body.biking:not(.clean) #fpsBadge{display:block}
   </div>
  </div>
 </div>
-<div id="load"><b>मुंबई</b><p id="lmsg">Building the city…</p></div>
+<div id="load"><b>मुंबई</b><p id="lmsg">Building the city…</p><div class="load-bar"><i id="loadBar"></i></div><p id="lPct">15%</p><button id="playBtn">PLAY</button></div>
 
 <script type="module">
 const $=s=>document.querySelector(s);
@@ -221,6 +280,7 @@ try{
  [THREE,{OrbitControls},{EffectComposer},{RenderPass},{UnrealBloomPass},{mergeVertices},{Pass,FullScreenQuad},{OutputPass}]=await Promise.all([load('build/three.module.min.js'),jsm('controls/OrbitControls.js'),jsm('postprocessing/EffectComposer.js'),jsm('postprocessing/RenderPass.js'),jsm('postprocessing/UnrealBloomPass.js'),jsm('utils/BufferGeometryUtils.js'),jsm('postprocessing/Pass.js'),jsm('postprocessing/OutputPass.js')]);
 }catch(e){fail('Could not load three.js. This page needs an internet connection the first time it opens. Reconnect and reload.');throw e}
 await fontP;
+$('#loadBar').style.width='55%';$('#lPct').textContent='55%';$('#lmsg').textContent='Building Mumbai landmarks & roads…';
 
 /* ───────── helpers ───────── */
 let _s=20081;const R=()=>{_s|=0;_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -234,7 +294,7 @@ const P=(la,lo)=>[(lo-LON0)*10520,-(la-LAT0)*11100];
 
 /* ───────── renderer ───────── */
 let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'})}catch(e){fail('This browser could not start 3D graphics (WebGL 2). Update the browser, or open the page in Chrome or Safari.');up=true;throw e}
-let dpr=Math.min(devicePixelRatio||1,LV>1?1:1.5);const SM=[3072,1536,1024][LV];
+let dpr=LV?1:Math.min(devicePixelRatio||1,1.5);const SM=[2048,1024,512][LV];
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);
  if(document.hidden){document.addEventListener('visibilitychange',()=>location.reload(),{once:true});return} // the phone reclaimed it in the background
  if(LV===1&&!/[?&]lite=/.test(location.search)){store('mumbaiLite','1');location.reload()}else fail('The graphics stopped, usually because the device ran out of memory. Close other tabs and apps, then reload.')});
@@ -1847,7 +1907,7 @@ const EK=[3.1,0,.98,.2];
 function go(id,sec){const l=at(id),v=id==='eksar'?eksarView(sec):viewOf(l),dist=camera.position.distanceTo(v.p);show(l);stopRide();fly={a:camera.position.clone(),b:controls.target.clone(),c:v.p,d:v.t,t:0,T:sec??clamp(1.6+dist/420,1.8,5),h:Math.min(dist*.22,170)};if(sec===0){camera.position.copy(v.p);controls.target.copy(v.t);fly=null}}
 const press=(b,v)=>$(b).setAttribute('aria-pressed',v);
 let walk=null,bike=null;
-function stopRide(){if(nextSt){nextSt='';if(cur)show(cur)}ride=null;walk=null;if(bike){bike.mesh.visible=false;bike=null;document.body.classList.remove('biking','flying');if(bikeSnd)bikeSnd.g.gain.setTargetAtTime(0,snd.A.currentTime,.08)}press('#bWalk',false);press('#bBike',false);press('#bCar',false);press('#bSuv',false);press('#bPlane',false);controls.enabled=true;press('#bTrain',false);press('#bTaxi',false);press('#bMetro',false)}
+function stopRide(){if(nextSt){nextSt='';if(cur)show(cur)}ride=null;walk=null;if(bike){bike.mesh.visible=false;bike=null;gamePaused=false;$('#pauseOverlay').classList.remove('open');$('#topPause').textContent='⏸';document.body.classList.remove('biking','flying');if(bikeSnd)bikeSnd.g.gain.setTargetAtTime(0,snd.A.currentTime,.08)}press('#bWalk',false);press('#bBike',false);press('#bCar',false);press('#bSuv',false);press('#bAuto',false);press('#bPlane',false);controls.enabled=true;press('#bTrain',false);press('#bTaxi',false);press('#bMetro',false)}
 function stopTour(){tour=false;press('#bTour',false)}
 LM.forEach(l=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=l.en;b.dataset.id=l.id;b.onclick=()=>{stopTour();go(l.id)};li.append(b);$('#stops').append(li);const s=document.createElement('span');s.textContent=l.en;$('#labels').append(s);l.el=s;const[x,z]=P(l.la,l.lo);l.pos=new V3(x,H(x,z)+(l.y??l.top)+1.5,z)});
 $('#time').oninput=e=>{hour=+e.target.value;applyTime()};
@@ -2122,7 +2182,55 @@ function buildSuvMesh(){
  grp.scale.setScalar(VS*1.06);grp.visible=false;scene.add(grp);
  return{grp,lean,hCone,hPool,wheels,brakeMat,spray,spPos,spVel};
 }
-const vehObjs={},vehBuilders={bike:buildBikeMesh,car:buildCarMesh,suv:buildSuvMesh,plane:buildPlaneMesh};
+function buildAutoMesh(){
+ const grp=new THREE.Group(),lean=new THREE.Group();grp.add(lean);
+ const greenMat=new THREE.MeshPhysicalMaterial({color:0x145a32,roughness:.28,metalness:.25,clearcoat:.9,clearcoatRoughness:.08});
+ const yellowMat=new THREE.MeshPhysicalMaterial({color:0xf2bf18,roughness:.36,metalness:.1,clearcoat:.6,clearcoatRoughness:.12});
+ const darkMat=new THREE.MeshStandardMaterial({color:0x181b1f,roughness:.78,metalness:.15});
+ const glassMat=new THREE.MeshPhysicalMaterial({color:0x16242c,roughness:.08,metalness:.15,transparent:true,opacity:.68,clearcoat:1});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.36,.20,.46),greenMat);body.position.set(0,.16,-.09);body.castShadow=true;lean.add(body);
+ const nose=new THREE.Mesh(new THREE.BoxGeometry(.32,.14,.16),greenMat);nose.position.set(0,.18,.20);nose.castShadow=true;lean.add(nose);
+ const belt=new THREE.Mesh(new THREE.BoxGeometry(.366,.05,.52),yellowMat);belt.position.set(0,.25,-.06);lean.add(belt);
+ const frontY=new THREE.Mesh(new THREE.BoxGeometry(.29,.10,.14),yellowMat);frontY.position.set(0,.26,.21);lean.add(frontY);
+ // canvas canopy roof with sloped brow
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(.38,.06,.56),yellowMat);roof.position.set(0,.51,-.06);roof.castShadow=true;lean.add(roof);
+ const brow=new THREE.Mesh(new THREE.BoxGeometry(.34,.04,.16),yellowMat);brow.position.set(0,.485,.20);brow.rotation.x=.22;lean.add(brow);
+ // clear raked windshield, frame & wiper
+ const ws=new THREE.Mesh(new THREE.BoxGeometry(.31,.19,.018),glassMat);ws.position.set(0,.385,.215);ws.rotation.x=-.14;lean.add(ws);
+ const wsFrame=new THREE.Mesh(new THREE.BoxGeometry(.33,.024,.028),darkMat);wsFrame.position.set(0,.29,.225);lean.add(wsFrame);
+ for(const sx of[-.165,.165]){
+  const ap=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.24,6),darkMat);ap.position.set(sx,.38,.18);lean.add(ap);
+  const rp=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.24,6),darkMat);rp.position.set(sx,.38,-.29);lean.add(rp);
+  const mir=new THREE.Mesh(new THREE.BoxGeometry(.04,.026,.02),darkMat);mir.position.set(sx*1.18,.34,.20);lean.add(mir);
+ }
+ // front mudguard, fork, headlight & tail/brake lights
+ const mud=new THREE.Mesh(new THREE.BoxGeometry(.085,.05,.15),greenMat);mud.position.set(0,.135,.25);lean.add(mud);
+ const hl=new THREE.Mesh(new THREE.CylinderGeometry(.038,.038,.025,10).rotateX(PI/2),new THREE.MeshBasicMaterial({color:0xfff4d4}));hl.position.set(0,.22,.288);lean.add(hl);
+ const plate=new THREE.Mesh(new THREE.BoxGeometry(.11,.032,.01),new THREE.MeshStandardMaterial({color:0xf2c21b,roughness:.5}));plate.position.set(0,.12,-.326);lean.add(plate);
+ const brakeMat=new THREE.MeshBasicMaterial({color:0xaa1111});
+ for(const sx of[-.125,.125]){const bl=new THREE.Mesh(new THREE.BoxGeometry(.055,.034,.018),brakeMat);bl.position.set(sx,.18,-.324);lean.add(bl)}
+ // driver silhouette + passenger bench
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.26,.14,.14),darkMat);seat.position.set(0,.30,-.20);lean.add(seat);
+ const drv=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.09),new THREE.MeshStandardMaterial({color:0x334155,roughness:.85}));drv.position.set(0,.30,.02);lean.add(drv);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.046,8,6),new THREE.MeshStandardMaterial({color:0x5c3824,roughness:.8}));head.position.set(0,.39,.02);lean.add(head);
+ // 3 independently spinning wheels (1 steerable front + 2 rear)
+ const wheels=[],tyreMat=new THREE.MeshStandardMaterial({color:0x111316,roughness:.9}),rimMat=new THREE.MeshStandardMaterial({color:0xd8dde2,roughness:.25,metalness:.8});
+ const tyreGeo=new THREE.CylinderGeometry(.078,.078,.048,14).rotateZ(PI/2);
+ const rimGeo=new THREE.CylinderGeometry(.046,.046,.054,10).rotateZ(PI/2);
+ for(const[sx,sz,isFront]of[[0,.25,1],[-.18,-.18,0],[.18,-.18,0]]){
+  const pivot=new THREE.Group();pivot.position.set(sx,.078,sz);
+  const spin=new THREE.Group();pivot.add(spin);
+  const ty=new THREE.Mesh(tyreGeo,tyreMat),rm=new THREE.Mesh(rimGeo,rimMat);
+  spin.add(ty,rm);lean.add(pivot);wheels.push({pivot,spin,isFront});
+ }
+ const hCone=new THREE.Mesh(new THREE.CylinderGeometry(.42,.03,2.9,10,1,true).translate(0,1.45,0).rotateX(PI/2+.05),new THREE.MeshBasicMaterial({color:0xfff0cc,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:2}));
+ hCone.position.set(0,.22,.30);lean.add(hCone);
+ const hPool=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.8).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:radial,color:0xffe2b0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6}));
+ hPool.position.set(0,.03,1.95);lean.add(hPool);
+ grp.scale.setScalar(VS*1.08);grp.visible=false;scene.add(grp);
+ return{grp,lean,hCone,hPool,wheels,brakeMat};
+}
+const vehObjs={},vehBuilders={bike:buildBikeMesh,car:buildCarMesh,suv:buildSuvMesh,auto:buildAutoMesh,plane:buildPlaneMesh};
 const getVehObj=m=>vehObjs[m]||(vehObjs[m]=vehBuilders[m]());
 const bikeTouch={left:0,right:0,gas:0,brake:0,boost:0,up:0,down:0};
 let bikeBest=0;try{bikeBest=+(localStorage.getItem('mumbaiBikeBest')||0)}catch(e){}
@@ -2147,6 +2255,7 @@ const MODE_META={
  bike:{btn:'#bBike',keys:'<kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Shift</kbd> Nitro · <kbd>Space</kbd> Drift · <kbd>C</kbd> Cam · <kbd>R</kbd> Road · <kbd>Esc</kbd> Exit',cams:['Chase cam','Close cam','Handlebar cam'],toast:'Ready! Ride Mumbai'},
  car:{btn:'#bCar',keys:'<kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Shift</kbd> Nitro · <kbd>Space</kbd> Drift · <kbd>C</kbd> Cam · <kbd>R</kbd> Road · <kbd>Esc</kbd> Exit',cams:['Chase cam','Close cam','Bonnet cam'],toast:'Ready! Drive Mumbai'},
  suv:{btn:'#bSuv',keys:'<kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Shift</kbd> Nitro · <kbd>Space</kbd> Drift · <kbd>C</kbd> Cam · <kbd>R</kbd> Road · <kbd>Esc</kbd> Exit',cams:['Chase cam','Low cinematic cam','Dashboard cam'],toast:'Red SUV · Rainy Night Mumbai'},
+ auto:{btn:'#bAuto',keys:'<kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Shift</kbd> Turbo · <kbd>Space</kbd> Drift · <kbd>C</kbd> Cam · <kbd>R</kbd> Road · <kbd>Esc</kbd> Exit',cams:['Chase cam','Close cam','Driver cab cam'],toast:'Mumbai Auto-Rickshaw ready!'},
  plane:{btn:'#bPlane',keys:'<kbd>W</kbd>/<kbd>↑</kbd> Speed · <kbd>S</kbd>/<kbd>↓</kbd> Slow · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Bank · <kbd>Space</kbd> Climb · <kbd>X</kbd> Dive · <kbd>Shift</kbd> Turbo · <kbd>C</kbd> Cam · <kbd>R</kbd> Reset · <kbd>Esc</kbd> Exit',cams:['Chase cam','Wide cam','Cockpit cam'],toast:'Cleared for takeoff over Mumbai!'}
 };
 function startVehicle(mode='bike'){
@@ -2183,18 +2292,19 @@ function startVehicle(mode='bike'){
  initBikeSound();
  bikeToast(meta.toast);
 }
-const startBike=()=>startVehicle('bike'),startCar=()=>startVehicle('car'),startSuv=()=>startVehicle('suv'),startPlane=()=>startVehicle('plane');
+const startBike=()=>startVehicle('bike'),startCar=()=>startVehicle('car'),startSuv=()=>startVehicle('suv'),startAuto=()=>startVehicle('auto'),startPlane=()=>startVehicle('plane');
 $('#bBike').onclick=startBike;
 $('#bCar').onclick=startCar;
 $('#bSuv').onclick=startSuv;
+$('#bAuto').onclick=startAuto;
 $('#bPlane').onclick=startPlane;
 $('#bhExit').onclick=()=>{if(bike)startVehicle(bike.mode)};
 $('#bhCam').onclick=()=>{if(bike){bike.camMode=(bike.camMode+1)%3;bikeToast(MODE_META[bike.mode].cams[bike.camMode])}};
 $('#bhReset').onclick=()=>{if(!bike)return;if(bike.mode==='plane'){const sp=findBikeSpawn();bike.x=sp.x;bike.z=sp.z;bike.y=Math.max(H(sp.x,sp.z)+22,26);bike.yaw=sp.yaw;bike.speed=18;bike.vy=0;bike.leanAngle=0;bike.pitch=0;bikeToast('Reset over '+roadName(sp.road))}else{const sp=findBikeSpawn();bike.x=sp.x;bike.y=sp.y;bike.z=sp.z;bike.yaw=sp.yaw;bike.speed=0;bike.leanAngle=0;bike.road=sp.road;bikeToast('Back on '+roadName(sp.road))}};
 document.querySelectorAll('[data-bk]').forEach(btn=>{
  const k=btn.dataset.bk;
- const on=e=>{e.preventDefault();bikeTouch[k]=1;btn.classList.add('held')};
- const off=e=>{e.preventDefault();bikeTouch[k]=0;btn.classList.remove('held')};
+ const on=e=>{e.preventDefault();e.stopPropagation();bikeTouch[k]=1;btn.classList.add('held')};
+ const off=e=>{e.preventDefault();e.stopPropagation();bikeTouch[k]=0;btn.classList.remove('held')};
  btn.addEventListener('pointerdown',on);btn.addEventListener('pointerup',off);btn.addEventListener('pointercancel',off);btn.addEventListener('pointerleave',off);
 });
 function planeStep(dt){
@@ -2275,6 +2385,7 @@ function planeStep(dt){
  $('#bhSpd').textContent=kmh;
  $('#bhGear').textContent=boost?'AB':'F';
  $('#bhRoad').textContent='ALT '+altM+' m'+(agl<14?' · LOW':'');
+ $('#topRoad').textContent='ALT '+altM+' m';
  $('#bhScore').textContent=floor(b.score);
  $('#bhBest').textContent=bikeBest;
  $('#bhBar').style.width=b.nitro+'%';
@@ -2282,21 +2393,23 @@ function planeStep(dt){
 }
 function bikeStep(dt){
  if(bike.mode==='plane')return planeStep(dt);
- const b=bike,isSuv=b.mode==='suv',isCar=b.mode==='car'||isSuv;
- const gas=(keys.KeyW||keys.ArrowUp||bikeTouch.gas)?1:0;
+ const b=bike,isSuv=b.mode==='suv',isAuto=b.mode==='auto',isCar=b.mode==='car'||isSuv;
+ const boostPressed=(keys.ShiftLeft||keys.ShiftRight||bikeTouch.boost);
+ // On mobile, pressing Turbo directly accelerates forward even without holding Gas
+ const gas=(keys.KeyW||keys.ArrowUp||bikeTouch.gas||bikeTouch.boost)?1:0;
  const brk=(keys.KeyS||keys.ArrowDown||bikeTouch.brake)?1:0;
  const lt=(keys.KeyA||keys.ArrowLeft||bikeTouch.left)?1:0;
  const rt=(keys.KeyD||keys.ArrowRight||bikeTouch.right)?1:0;
  const drift=keys.Space?1:0;
- const wantBoost=(keys.ShiftLeft||keys.ShiftRight||bikeTouch.boost)&&gas&&b.speed>1;
+ const wantBoost=boostPressed&&gas&&b.speed>.2;
  if(b.nitro<=0.5)b.boostLock=true;
  else if(b.nitro>=22)b.boostLock=false;
  const boosting=wantBoost&&!b.boostLock&&b.nitro>0;
  if(boosting)b.nitro=Math.max(0,b.nitro-(isCar?28:34)*dt);else b.nitro=Math.min(100,b.nitro+(b.speed>3?11:18)*dt);
  b.boostAmt+=((boosting?1:0)-b.boostAmt)*Math.min(1,dt*4.5);
- const baseMax=b.onRoad?(isCar?13.2:11.5):(isCar?8.8:7.5);
- const maxSpd=baseMax*lerp(1,isCar?1.48:1.52,b.boostAmt);
- const accel=lerp(isCar?7.2:7.8,isCar?13.5:14.5,b.boostAmt);
+ const baseMax=b.onRoad?(isAuto?7.6:isCar?13.2:11.5):(isAuto?5.6:isCar?8.8:7.5);
+ const maxSpd=baseMax*lerp(1,isAuto?1.5:isCar?1.48:1.52,b.boostAmt);
+ const accel=lerp(isAuto?6.8:isCar?7.2:7.8,isAuto?12.2:isCar?13.5:14.5,b.boostAmt);
  if(gas)b.speed+=accel*dt;
  else if(brk){b.speed-=b.speed>.2?13*dt:3.8*dt}
  else b.speed*=Math.pow(.48,dt);
@@ -2376,13 +2489,14 @@ function bikeStep(dt){
  b.camYaw+=dyaw*(1-Math.exp(-dt*(b.camMode===2?18:6)));
  const cy=b.camYaw+b.camOrbit;
  const sh=b.shake>0?(Math.random()-.5)*b.shake*.16:0;b.shake=Math.max(0,b.shake-dt*1.4);
+ const isMob=camera.aspect<.85||LV>0;
  if(b.camMode===0){
-  const dist=isSuv?3.35:isCar?3.05:2.35,ht=isSuv?1.52:isCar?1.35:1.15;
+  const dist=(isSuv?3.35:isCar?3.05:isAuto?2.55:2.35)*(isMob?.78:1),ht=(isSuv?1.52:isCar?1.35:isAuto?1.2:1.15)*(isMob?.8:1);
   pv.set(b.x-sin(cy)*dist+sh,b.y+ht+abs(sh),b.z-cos(cy)*dist);
   camera.position.lerp(pv,camLerp);
   controls.target.set(b.x+sin(b.yaw)*3.8,b.y+(isSuv?.52:.42),b.z+cos(b.yaw)*3.8);
  }else if(b.camMode===1){
-  const dist=isSuv?2.55:isCar?1.85:1.25,ht=isSuv?.58:isCar?.88:.72,side=isSuv?.72:0;
+  const dist=(isSuv?2.55:isCar?1.85:isAuto?1.5:1.25)*(isMob?.82:1),ht=isSuv?.58:isCar?.88:.72,side=isSuv?.72:0;
   pv.set(b.x-sin(cy)*dist+cos(cy)*side+sh,b.y+ht+abs(sh),b.z-cos(cy)*dist-sin(cy)*side);
   camera.position.lerp(pv,camLerp);
   controls.target.set(b.x+sin(b.yaw)*5.2,b.y+(isSuv?.42:.40),b.z+cos(b.yaw)*5.2);
@@ -2400,6 +2514,7 @@ function bikeStep(dt){
  $('#bhSpd').textContent=kmh;
  $('#bhGear').textContent=b.speed<-.2?'R':kmh<3?'N':kmh<26?'1':kmh<52?'2':kmh<82?'3':kmh<118?'4':'5';
  $('#bhRoad').textContent=roadName(b.road)+(b.onRoad?'':' (off-road)');
+ $('#topRoad').textContent=roadName(b.road);
  $('#bhScore').textContent=floor(b.score);
  $('#bhBest').textContent=bikeBest;
  $('#bhBar').style.width=b.nitro+'%';
@@ -2429,8 +2544,8 @@ function metroBoard(){const t=ride.v,p=t.p,q=p.tt[t.k0||0],u=q.c-p.L/2,s=t.d>0?u
  $('#board b').textContent=n[k][1];$('#board i').textContent=n[k][0];$('#board p').textContent='Line '+p.name+(stop?', now at this station.':', next station.')+(last?' Last stop.':' Train to '+end+'.')}
 
 /* ───────── loop ───────── */
-const lastS=new V3(1e9),clk=new THREE.Clock(),pv=new V3(),camW=new V3();let fT=0,fN=0,rp=null;
-function shadows(){const t=controls.target,d=ride?40:camera.position.distanceTo(t),r=clamp(d*.95,26,620);
+const lastS=new V3(1e9),clk=new THREE.Clock(),pv=new V3(),camW=new V3();let fT=0,fN=0,rp=null,shTick=0,labTick=0;
+function shadows(){if(LV&&bike&&(shTick++%8)!==0)return;const t=controls.target,d=ride?40:camera.position.distanceTo(t),r=clamp(d*.95,26,620);
  if(!shadowDirty&&lastS.distanceTo(t)<r*.12&&abs(sun.userData.r-r)<r*.12)return;
  lastS.copy(t);sun.userData.r=r;shadowDirty=false;const f=camera.getWorldDirection(_dir).setY(0).normalize().multiplyScalar(r*.35),tx=t.x+f.x,tz=t.z+f.z,q=r*2/SM;
  sun.target.position.set(Math.round(tx/q)*q,0,Math.round(tz/q)*q);sun.position.copy(sun.target.position).addScaledVector(U.uSun.value,900);const s=sun.shadow.camera;s.left=s.bottom=-r;s.right=s.top=r;s.near=100;s.far=1900;s.updateProjectionMatrix();sun.shadow.normalBias=clamp(r*.0006,.02,.3);renderer.shadowMap.needsUpdate=true}
@@ -2466,12 +2581,36 @@ function step(dt,T){
  farMat.size=clamp(camera.position.distanceTo(controls.target)*.034,3,14);
  shadows()}
 const LAB=[...LM,...PTS];
-function labels(){if(!showLab)return;camera.updateMatrixWorld();const W=innerWidth,Hh=innerHeight,used=[];const a=LAB.map(l=>({l,d:camera.position.distanceTo(l.pos)})).sort((p,q)=>(q.l===cur)-(p.l===cur)||!!p.l.el.className-!!q.l.el.className||p.d-q.d);
+function labels(){if(!showLab||(LV&&(labTick++&1)))return;camera.updateMatrixWorld();const W=innerWidth,Hh=innerHeight,used=[];const a=LAB.map(l=>({l,d:camera.position.distanceTo(l.pos)})).sort((p,q)=>(q.l===cur)-(p.l===cur)||!!p.l.el.className-!!q.l.el.className||p.d-q.d);
  for(const{l,d}of a){pv.copy(l.pos).project(camera);const x=(pv.x*.5+.5)*W,y=(-pv.y*.5+.5)*Hh;let ok=pv.z<1&&d<1100&&d>8&&x>-40&&x<W+40&&y>0&&y<Hh&&(!ride||(ride.metro&&l.st&&d<260));if(ok){const w=l.w||l.en.length*3.8+14;for(const u of used)if(abs(u[0]-x)<u[2]+w&&abs(u[1]-y)<24){ok=false;break}if(ok)used.push([x,y,w])}
   l.el.style.display=ok?'':'none';if(ok)l.el.style.transform=`translate(${x.toFixed(1)}px,${(y-12).toFixed(1)}px) translate(-50%,-100%)`}}
-let lodAt=0;function lod(T){if(T<lodAt)return;lodAt=T+.2;const c=camera.position;for(const m of lodT)m.userData.hi=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV?10:quality>1?45:25),m.geometry=m.userData.hi?treeHi:treeLo;for(const m of lodP)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<[170,80,40][LV];if(LV)for(const m of lodT)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV>1?200:420)}
-let refTick=0,fpsAcc=0,fpsCnt=0,fpsLast=0,useDirect=LV>0;
-function frame(){const dt=Math.min(clk.getDelta(),.06);step(dt,clk.elapsedTime);lod(clk.elapsedTime);fogLights(clk.elapsedTime);seaMat.uniforms.uRefOn.value=!useDirect&&quality>0?1:0;
+let lodAt=0;function lod(T){if(T<lodAt)return;lodAt=T+(LV?.4:.2);const c=camera.position;for(const m of lodT)m.userData.hi=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV?10:quality>1?45:25),m.geometry=m.userData.hi?treeHi:treeLo;for(const m of lodP)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<[170,80,40][LV];if(LV)for(const m of lodT)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV>1?200:420)}
+let refTick=0,fpsAcc=0,fpsCnt=0,fpsLast=0,useDirect=LV>0,gamePaused=false;
+const GFX_NAMES=['LOW','MED','HIGH'];
+let gfxPreset=LV>=2?0:LV===1?1:2;
+function setGfxPreset(p){
+ gfxPreset=clamp(p|0,0,2);
+ const btn=$('#topGfx');if(btn)btn.textContent=GFX_NAMES[gfxPreset];
+ document.querySelectorAll('[data-gfx]').forEach(el=>el.classList.toggle('active',+el.dataset.gfx===gfxPreset));
+ if(gfxPreset===0){dpr=LV?.82:1;quality=0;useDirect=true;renderer.shadowMap.enabled=false}
+ else if(gfxPreset===1){dpr=LV?1:Math.min(devicePixelRatio||1,1.25);quality=LV?0:1;useDirect=LV>0;renderer.shadowMap.enabled=true}
+ else{dpr=Math.min(devicePixelRatio||1,LV?1.25:1.5);quality=LV?1:2;useDirect=LV>0;renderer.shadowMap.enabled=true}
+ atmos.on=!useDirect&&quality>0;resize();shadowDirty=true;
+}
+function togglePause(force){
+ if(!bike)return;
+ gamePaused=force!==undefined?!!force:!gamePaused;
+ $('#pauseOverlay').classList.toggle('open',gamePaused);
+ $('#topPause').textContent=gamePaused?'▶':'⏸';
+}
+$('#topGfx').onclick=()=>setGfxPreset((gfxPreset+1)%3);
+$('#topPause').onclick=()=>togglePause();
+$('#topExit').onclick=()=>{if(bike)startVehicle(bike.mode)};
+$('#poResume').onclick=()=>togglePause(false);
+$('#poExit').onclick=()=>{togglePause(false);if(bike)startVehicle(bike.mode)};
+document.querySelectorAll('[data-gfx]').forEach(el=>el.onclick=()=>setGfxPreset(+el.dataset.gfx));
+setGfxPreset(gfxPreset);
+function frame(){const dt=Math.min(clk.getDelta(),.06);if(!gamePaused){step(dt,clk.elapsedTime);lod(clk.elapsedTime);fogLights(clk.elapsedTime)}seaMat.uniforms.uRefOn.value=!useDirect&&quality>0?1:0;
  const doRef=!useDirect&&quality>0&&!(camera.position.y<4&&sdf(camera.position.x,camera.position.z)>70)&&(!bike||(refTick++&1)===0);
  if(doRef){for(const m of lodT)m.geometry=treeLo;reflectSea();for(const m of lodT)if(m.userData.hi)m.geometry=treeHi}
  if(useDirect)renderer.render(scene,camera);else{try{composer.render()}catch(e){useDirect=true;renderer.render(scene,camera)}}
@@ -2598,10 +2737,13 @@ document.addEventListener('visibilitychange',()=>{if(snd.on)document.hidden?snd.
 resize();applyTime();go('marine',0);
 {const p=P(18.929,72.8075),t=P(18.947,72.8225);camera.position.set(p[0],34,p[1]);controls.target.set(t[0],4,t[1]);controls.update()}
 if(LV)scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.geometry.userData.f){const g=o.geometry;g.userData.f=1;g.computeBoundingSphere();for(const a of[...Object.values(g.attributes),g.index])if(a&&!a.isInterleavedBufferAttribute)a.onUpload(function(){this.array=null})}});
-window.mumbai={lite:LV,neon:neon.length,rainyNight,get quality(){return quality},set quality(v){quality=v;lock=true;setQ()},walkTo:(la,lo,yaw)=>{if(walk)stopRide();[controls.target.x,controls.target.z]=P(la,lo);startWalk();walk.yaw=yaw},startBike,startCar,startSuv,startPlane,stopBike:stopRide,get bike(){return bike},loadMs:Math.round(performance.now()),snd,go,setTime:h=>{hour=h;applyTime()},step,frame,camera,controls,renderer,counts:{boxes:boxes.length,trees:trees.length,vehicles:Object.values(fleet).reduce((a,b)=>a+b.length,0)}};
+window.mumbai={lite:LV,neon:neon.length,rainyNight,get quality(){return quality},set quality(v){quality=v;lock=true;setQ()},walkTo:(la,lo,yaw)=>{if(walk)stopRide();[controls.target.x,controls.target.z]=P(la,lo);startWalk();walk.yaw=yaw},startBike,startCar,startSuv,startAuto,startPlane,stopBike:stopRide,get bike(){return bike},loadMs:Math.round(performance.now()),snd,go,setTime:h=>{hour=h;applyTime()},step,frame,camera,controls,renderer,counts:{boxes:boxes.length,trees:trees.length,vehicles:Object.values(fleet).reduce((a,b)=>a+b.length,0)}};
 try{frame()}catch(e){fail('The scene could not start: '+e.message);throw e}
 up=true;renderer.setAnimationLoop(frame);if(LV)setTimeout(()=>store('mumbaiBusy',null),12000);
-$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),800);
+$('#loadBar').style.width='100%';$('#lPct').textContent='100%';$('#lmsg').textContent='Ready to explore Mumbai';
+const pb=$('#playBtn');
+if(LV){pb.style.display='inline-block';pb.onclick=()=>{startSound();snd.A.resume();$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),500)}}
+else{$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),600)}
 </script>
 </body>
 </html>
