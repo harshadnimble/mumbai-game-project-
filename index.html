@@ -173,7 +173,7 @@ body.biking:not(.clean) #bikeTouch{display:none}
  .bh-stats{font-size:11px;gap:8px}
  .bh-actions button{padding:5px 7px;font-size:11px;min-height:28px}
  #bhExit{display:none}
- #fpsBadge{left:auto;right:max(8px,env(safe-area-inset-right));bottom:auto;top:calc(48px + env(safe-area-inset-top));font-size:10px;padding:3px 6px}
+ #fpsBadge{display:none!important}
 }
 @media(max-height:480px) and (orientation:landscape){
  #bikeTouch{bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -2678,7 +2678,7 @@ function labels(){if(!showLab||(LV&&(labTick++&1)))return;camera.updateMatrixWor
 let lodAt=0;function lod(T){if(T<lodAt)return;lodAt=T+(LV?.4:.2);const c=camera.position;for(const m of lodT)m.userData.hi=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV?10:quality>1?45:25),m.geometry=m.userData.hi?treeHi:treeLo;for(const m of lodP)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<[170,80,40][LV];if(LV)for(const m of lodT)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV>1?200:420)}
 let refTick=0,fpsAcc=0,fpsCnt=0,fpsLast=0,useDirect=LV>0,gamePaused=false;
 const GFX_NAMES=['LOW','MED','HIGH','ULTRA'];
-let gfxPreset=LV>=2?0:LV===1?1:2;
+let gfxPreset=3;
 function setGfxPreset(p){
  gfxPreset=clamp(p|0,0,3);
  const btn=$('#topGfx');if(btn)btn.textContent=GFX_NAMES[gfxPreset];
