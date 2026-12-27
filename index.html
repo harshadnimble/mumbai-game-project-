@@ -212,15 +212,15 @@ addEventListener('error',e=>e.message&&broke(e.message));addEventListener('unhan
 if(LV){store('mumbaiBusy','1');addEventListener('pagehide',()=>store('mumbaiBusy',null));$('#lmsg').textContent='Building the city… this can take up to 20 seconds on a phone.'}
 // three.js comes from the first server that answers; some networks block one of them
 const CDN=['https://cdn.jsdelivr.net/npm/three@0.170.0/','https://unpkg.com/three@0.170.0/','https://fastly.jsdelivr.net/npm/three@0.170.0/'],mods=new Map();
-const src=async p=>{for(const b of[...CDN]){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(b+p,{signal:c.signal});clearTimeout(t);if(r.ok)return await r.text()}catch(e){}clearTimeout(t);const i=CDN.indexOf(b);if(i===0)CDN.push(CDN.shift())}throw new Error('no server reached for '+p)};
+const src=async p=>{for(const b of[...CDN]){const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);try{const r=await fetch(b+p,{signal:c.signal});clearTimeout(t);if(r.ok)return await r.text()}catch(e){}clearTimeout(t);const i=CDN.indexOf(b);if(i===0)CDN.push(CDN.shift())}throw new Error('no server reached for '+p)};
 const url=p=>{if(!mods.has(p))mods.set(p,(async()=>{let t=await src(p);const need=[...new Set([...t.matchAll(/from\s*['"]([^'"]+)['"]/g)].map(m=>m[1]))].filter(d=>d==='three'||d[0]==='.');
  const to=await Promise.all(need.map(d=>url(d==='three'?'build/three.module.min.js':new URL(d,'http://x/'+p).pathname.slice(1))));need.forEach((d,i)=>{t=t.replaceAll("'"+d+"'","'"+to[i]+"'").replaceAll('"'+d+'"','"'+to[i]+'"')});return URL.createObjectURL(new Blob([t],{type:'text/javascript'}))})());return mods.get(p)};
 const load=async p=>import(await url(p)),jsm=p=>load('examples/jsm/'+p);
+const fontP=Promise.race([document.fonts.load('700 40px Mukta','मुंM'),new Promise(r=>setTimeout(r,900))]).catch(()=>{});
 try{
  [THREE,{OrbitControls},{EffectComposer},{RenderPass},{UnrealBloomPass},{mergeVertices},{Pass,FullScreenQuad},{OutputPass}]=await Promise.all([load('build/three.module.min.js'),jsm('controls/OrbitControls.js'),jsm('postprocessing/EffectComposer.js'),jsm('postprocessing/RenderPass.js'),jsm('postprocessing/UnrealBloomPass.js'),jsm('utils/BufferGeometryUtils.js'),jsm('postprocessing/Pass.js'),jsm('postprocessing/OutputPass.js')]);
 }catch(e){fail('Could not load three.js. This page needs an internet connection the first time it opens. Reconnect and reload.');throw e}
-await Promise.race([document.fonts.load('700 40px Mukta','मुंM'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
-await new Promise(r=>setTimeout(r,60));
+await fontP;
 
 /* ───────── helpers ───────── */
 let _s=20081;const R=()=>{_s|=0;_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -413,9 +413,9 @@ for(const[a,b,w]of BEACH){const p=coastPath(a,b,-w/2+1);addMesh(ribbon(p,w+2,(x,
 /* ───────── roads & rails ───────── */
 function tex(w,h,f,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(rx)t.repeat.set(rx,ry);return t}
 const noise=(g,w,h,n,a)=>{for(let i=0;i<n;i++){g.fillStyle=R()<.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a})`;g.fillRect(R()*w,R()*h,1+R()*3,1+R()*5)}};
-const roadTex=lanes=>tex(256,512,(g,w,h)=>{
+const roadTex=lanes=>tex(LV?128:256,LV?256:512,(g,w,h)=>{
  g.fillStyle='#2f3136';g.fillRect(0,0,w,h);
- noise(g,w,h,3600,.06);
+ noise(g,w,h,LV?700:2200,.06);
  // subtle darker tyre-wear tracks per lane
  const half=w/2-18;
  g.fillStyle='rgba(0,0,0,.14)';
@@ -1572,7 +1572,7 @@ const sigs=[];{const o={},post=new B();post.cyl(.03,.035,1.15,0,0,0,0x33373a,6);
  const n=Math.max(1,sigs.length),a=new THREE.InstancedMesh(post.geo(),shinyMat,n),l=new THREE.InstancedMesh(new THREE.SphereGeometry(.042,10,8),new THREE.MeshBasicMaterial(),n);a.frustumCulled=l.frustumCulled=false;sigs.m=l;sigs.forEach((q,i)=>{a.setMatrixAt(i,_m.compose(_v.set(q.x,q.y,q.z),_q.setFromAxisAngle(UP,q.r),_o));l.setColorAt(i,_c.set(0xff0000))});scene.add(a,l)}
 function signals(){if(!sigs.length)return;sigs.forEach((q,i)=>{const J=q.J,go=J.ph===q.i&&J.t>1.6&&J.n.every((x,j)=>j===q.i||!x),am=J.ph===q.i&&J.t<=1.6,y=go?1.17:am?1.27:1.37;sigs.m.setMatrixAt(i,_m.compose(_v.set(q.x+sin(q.r)*.055,q.y+y,q.z+cos(q.r)*.055),_q.identity(),_o));sigs.m.setColorAt(i,go?_c.setRGB(.1,3,.6):am?_c.setRGB(3,1.5,.1):_c.setRGB(3.4,.12,.08))});sigs.m.instanceMatrix.needsUpdate=sigs.m.instanceColor.needsUpdate=true}
 /* ───────── AAA Indian street life: stalls, zebra crossings, bollards, parked scooters, bins & utility poles ───────── */
-if(LV<2){
+if(!LV){
  const o={},zStripes=[],stalls=[],bins=[],bolls=[],scooters=[],poles=[];
  // zebra crossings at junctions
  for(const J of JX)for(const q of J.m)for(const d of[1,-1]){
@@ -1832,7 +1832,7 @@ const fogL=[...lamps.map(l=>[l[0]+cos(l[3])*.5,l[1]+1.52,l[2]-sin(l[3])*.5,1,C(0
 function fogLights(T){if(LV||T<fogAt||U.uNight.value<.2)return;fogAt=T+.12;const c=camera.position;camera.getWorldDirection(_t1);const best=[];let worst=1e9;for(const f of fogL){const dx=f[0]-c.x,dz=f[2]-c.z,dy=f[1]-c.y;let d=dx*dx+dz*dz+dy*dy;if(d>14400)continue;if(dx*_t1.x+dz*_t1.z<-2)d=d*6+30;if(best.length<18||d<worst){let i=best.length;while(i>0&&best[i-1][0]>d)i--;best.splice(i,0,[d,f]);if(best.length>18)best.pop();worst=best[best.length-1][0]}}
  const u=atmos.mx.uniforms,far=best.length===18?Math.sqrt(worst):120;for(let i=0;i<18;i++){const b=best[i];if(!b){u.uLP.value[i].set(0,-999,0,0);continue}const f=b[1];u.uLP.value[i].set(f[0],f[1],f[2],f[3]*clamp((far-Math.sqrt(b[0]))/(far*.3),0,1));u.uLC.value[i].set(f[4].r,f[4].g,f[4].b)}}
 let quality=LV?0:2;atmos.on=!LV;bloom.enabled=LV<2;
-function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.8?62:48;camera.updateProjectionMatrix();renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(dpr);composer.setSize(innerWidth,innerHeight);const k=dpr*(quality>1?.6:.35);refRT.setSize(Math.max(64,innerWidth*k|0),Math.max(64,innerHeight*k|0))}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.8?62:48;camera.updateProjectionMatrix();renderer.setPixelRatio(dpr);renderer.setSize(innerWidth,innerHeight);if(!LV){composer.setPixelRatio(dpr);composer.setSize(innerWidth,innerHeight);const k=dpr*(quality>1?.6:.35);refRT.setSize(Math.max(64,innerWidth*k|0),Math.max(64,innerHeight*k|0))}}
 addEventListener('resize',resize);
 
 /* ───────── UI & camera ───────── */
@@ -2122,10 +2122,8 @@ function buildSuvMesh(){
  grp.scale.setScalar(VS*1.06);grp.visible=false;scene.add(grp);
  return{grp,lean,hCone,hPool,wheels,brakeMat,spray,spPos,spVel};
 }
-const bikeObj=buildBikeMesh();
-const carObj=buildCarMesh();
-const suvObj=buildSuvMesh();
-const planeObj=buildPlaneMesh();
+const vehObjs={},vehBuilders={bike:buildBikeMesh,car:buildCarMesh,suv:buildSuvMesh,plane:buildPlaneMesh};
+const getVehObj=m=>vehObjs[m]||(vehObjs[m]=vehBuilders[m]());
 const bikeTouch={left:0,right:0,gas:0,brake:0,boost:0,up:0,down:0};
 let bikeBest=0;try{bikeBest=+(localStorage.getItem('mumbaiBikeBest')||0)}catch(e){}
 let bikeSnd=null,toastT=0,flashT=0;
@@ -2146,15 +2144,15 @@ function findBikeSpawn(){
  return{x:r.px+r.tz*laneOff,z:r.pz-r.tx*laneOff,y:r.y,yaw:Math.atan2(r.tx,r.tz),road:r.k};
 }
 const MODE_META={
- bike:{btn:'#bBike',obj:bikeObj,keys:'<kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Shift</kbd> Nitro · <kbd>Space</kbd> Drift · <kbd>C</kbd> Cam · <kbd>R</kbd> Road · <kbd>Esc</kbd> Exit',cams:['Chase cam','Close cam','Handlebar cam'],toast:'Ready! Ride Mumbai'},
- car:{btn:'#bCar',obj:carObj,keys:'<kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Shift</kbd> Nitro · <kbd>Space</kbd> Drift · <kbd>C</kbd> Cam · <kbd>R</kbd> Road · <kbd>Esc</kbd> Exit',cams:['Chase cam','Close cam','Bonnet cam'],toast:'Ready! Drive Mumbai'},
- suv:{btn:'#bSuv',obj:suvObj,keys:'<kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Shift</kbd> Nitro · <kbd>Space</kbd> Drift · <kbd>C</kbd> Cam · <kbd>R</kbd> Road · <kbd>Esc</kbd> Exit',cams:['Chase cam','Low cinematic cam','Dashboard cam'],toast:'Red SUV · Rainy Night Mumbai'},
- plane:{btn:'#bPlane',obj:planeObj,keys:'<kbd>W</kbd>/<kbd>↑</kbd> Speed · <kbd>S</kbd>/<kbd>↓</kbd> Slow · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Bank · <kbd>Space</kbd> Climb · <kbd>X</kbd> Dive · <kbd>Shift</kbd> Turbo · <kbd>C</kbd> Cam · <kbd>R</kbd> Reset · <kbd>Esc</kbd> Exit',cams:['Chase cam','Wide cam','Cockpit cam'],toast:'Cleared for takeoff over Mumbai!'}
+ bike:{btn:'#bBike',keys:'<kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Shift</kbd> Nitro · <kbd>Space</kbd> Drift · <kbd>C</kbd> Cam · <kbd>R</kbd> Road · <kbd>Esc</kbd> Exit',cams:['Chase cam','Close cam','Handlebar cam'],toast:'Ready! Ride Mumbai'},
+ car:{btn:'#bCar',keys:'<kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Shift</kbd> Nitro · <kbd>Space</kbd> Drift · <kbd>C</kbd> Cam · <kbd>R</kbd> Road · <kbd>Esc</kbd> Exit',cams:['Chase cam','Close cam','Bonnet cam'],toast:'Ready! Drive Mumbai'},
+ suv:{btn:'#bSuv',keys:'<kbd>W</kbd>/<kbd>↑</kbd> Gas · <kbd>S</kbd>/<kbd>↓</kbd> Brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Shift</kbd> Nitro · <kbd>Space</kbd> Drift · <kbd>C</kbd> Cam · <kbd>R</kbd> Road · <kbd>Esc</kbd> Exit',cams:['Chase cam','Low cinematic cam','Dashboard cam'],toast:'Red SUV · Rainy Night Mumbai'},
+ plane:{btn:'#bPlane',keys:'<kbd>W</kbd>/<kbd>↑</kbd> Speed · <kbd>S</kbd>/<kbd>↓</kbd> Slow · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Bank · <kbd>Space</kbd> Climb · <kbd>X</kbd> Dive · <kbd>Shift</kbd> Turbo · <kbd>C</kbd> Cam · <kbd>R</kbd> Reset · <kbd>Esc</kbd> Exit',cams:['Chase cam','Wide cam','Cockpit cam'],toast:'Cleared for takeoff over Mumbai!'}
 };
 function startVehicle(mode='bike'){
  if(bike&&bike.mode===mode){stopRide();camera.position.y+=mode==='plane'?2:8;controls.target.copy(camera.position).add(camera.getWorldDirection(_dir).multiplyScalar(16)).setY(mode==='plane'?Math.max(1,camera.position.y-8):1);return}
  stopRide();stopTour();fly=null;
- const meta=MODE_META[mode],isPlane=mode==='plane',isSuv=mode==='suv';
+ const meta=MODE_META[mode],obj=getVehObj(mode),isPlane=mode==='plane',isSuv=mode==='suv';
  if(isSuv){
   // auto-engage rainy night atmosphere for the Red SUV showcase
   cineT=1;rainT=1;hour=21.25;if(cycle)$('#bCycle').click();press('#bCine',true);press('#bRain',true);applyTime();
@@ -2166,7 +2164,7 @@ function startVehicle(mode='bike'){
   sp={x:controls.target.x,y:sy,z:controls.target.z,yaw:Math.atan2(d.x,d.z),road:'Marine Drive'};
  }else{sp=findBikeSpawn()}
  bike={
-  mode,mesh:meta.obj.grp,lean:meta.obj.lean,hCone:meta.obj.hCone,hPool:meta.obj.hPool,prop:meta.obj.prop,jet:meta.obj.jet,wheels:meta.obj.wheels,brakeMat:meta.obj.brakeMat,spray:meta.obj.spray,spPos:meta.obj.spPos,spVel:meta.obj.spVel,
+  mode,mesh:obj.grp,lean:obj.lean,hCone:obj.hCone,hPool:obj.hPool,prop:obj.prop,jet:obj.jet,wheels:obj.wheels,brakeMat:obj.brakeMat,spray:obj.spray,spPos:obj.spPos,spVel:obj.spVel,
   x:sp.x,y:sp.y,z:sp.z,yaw:sp.yaw,speed:isPlane?18:isSuv?6:0,steer:0,leanAngle:0,pitch:0,vy:0,
   nitro:100,boostAmt:0,boostLock:false,camMode:0,camOrbit:0,camYaw:sp.yaw,shake:0,
   score:0,combo:1,comboT:0,hitCd:0,nearSet:new Set(),road:sp.road,onRoad:true,lowCd:0
@@ -2472,11 +2470,12 @@ function labels(){if(!showLab)return;camera.updateMatrixWorld();const W=innerWid
  for(const{l,d}of a){pv.copy(l.pos).project(camera);const x=(pv.x*.5+.5)*W,y=(-pv.y*.5+.5)*Hh;let ok=pv.z<1&&d<1100&&d>8&&x>-40&&x<W+40&&y>0&&y<Hh&&(!ride||(ride.metro&&l.st&&d<260));if(ok){const w=l.w||l.en.length*3.8+14;for(const u of used)if(abs(u[0]-x)<u[2]+w&&abs(u[1]-y)<24){ok=false;break}if(ok)used.push([x,y,w])}
   l.el.style.display=ok?'':'none';if(ok)l.el.style.transform=`translate(${x.toFixed(1)}px,${(y-12).toFixed(1)}px) translate(-50%,-100%)`}}
 let lodAt=0;function lod(T){if(T<lodAt)return;lodAt=T+.2;const c=camera.position;for(const m of lodT)m.userData.hi=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV?10:quality>1?45:25),m.geometry=m.userData.hi?treeHi:treeLo;for(const m of lodP)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<[170,80,40][LV];if(LV)for(const m of lodT)m.visible=c.distanceTo(m.boundingSphere.center)-m.boundingSphere.radius<(LV>1?200:420)}
-let refTick=0,fpsAcc=0,fpsCnt=0,fpsLast=0;
-function frame(){const dt=Math.min(clk.getDelta(),.06);step(dt,clk.elapsedTime);lod(clk.elapsedTime);fogLights(clk.elapsedTime);seaMat.uniforms.uRefOn.value=quality>0?1:0;
- const doRef=quality>0&&!(camera.position.y<4&&sdf(camera.position.x,camera.position.z)>70)&&(!bike||(refTick++&1)===0);
+let refTick=0,fpsAcc=0,fpsCnt=0,fpsLast=0,useDirect=LV>0;
+function frame(){const dt=Math.min(clk.getDelta(),.06);step(dt,clk.elapsedTime);lod(clk.elapsedTime);fogLights(clk.elapsedTime);seaMat.uniforms.uRefOn.value=!useDirect&&quality>0?1:0;
+ const doRef=!useDirect&&quality>0&&!(camera.position.y<4&&sdf(camera.position.x,camera.position.z)>70)&&(!bike||(refTick++&1)===0);
  if(doRef){for(const m of lodT)m.geometry=treeLo;reflectSea();for(const m of lodT)if(m.userData.hi)m.geometry=treeHi}
- composer.render();labels();
+ if(useDirect)renderer.render(scene,camera);else{try{composer.render()}catch(e){useDirect=true;renderer.render(scene,camera)}}
+ labels();
  if(bike){fpsAcc+=dt;fpsCnt++;if(fpsAcc>.4){const fps=Math.round(fpsCnt/fpsAcc);fpsAcc=fpsCnt=0;if(fps!==fpsLast){fpsLast=fps;$('#fpsBadge').textContent=fps+' FPS'}}}
  // drop resolution if the machine is struggling
  if(clk.elapsedTime<5||lock||!document.hasFocus()){fT=fN=0;return}fT+=dt;fN++;
