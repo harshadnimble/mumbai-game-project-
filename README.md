@@ -49,6 +49,8 @@ Nothing to install. Free for anyone to use, change and share.
 
 Download this repository and open `index.html` in a browser. You need an internet connection, because three.js and the font load from the web. A computer with a good graphics chip runs it most smoothly.
 
+If you have npm and Python 3, run `npm run dev` in the project folder and open the URL printed in the terminal. The server tries port 8000 first and uses the next available port through 8099. No npm dependencies are required. Press Ctrl+C to stop the server.
+
 ## Good to know
 
 Building shapes are made by eye, and many positions, sizes and distances are approximate or changed to fit. This project is not connected with or endorsed by any of the places or organisations shown.

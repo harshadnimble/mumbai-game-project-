@@ -1,0 +1,7 @@
+{
+  "name": "mumbai-3d-city",
+  "private": true,
+  "scripts": {
+    "dev": "python3 dev.py"
+  }
+}
