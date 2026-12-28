@@ -2783,7 +2783,7 @@ function bikeStep(dt){
  const accel=lerp(isAuto?6.8:isCar?7.2:7.8,isAuto?12.2:isCar?13.5:14.5,b.boostAmt);
  if(gas)b.speed+=accel*dt;
  else if(brk){b.speed-=b.speed>.2?13*dt:3.8*dt}
- else b.speed*=Math.pow(.48,dt);
+ // keep current speed while coasting (no automatic slowdown until you brake)
  if(drift&&b.speed>2)b.speed*=Math.pow(isCar?.42:.28,dt);
  if(b.speed>maxSpd)b.speed+=(maxSpd-b.speed)*Math.min(1,dt*2.8);
  else if(b.speed<-3.5)b.speed=-3.5;
@@ -2825,25 +2825,36 @@ function bikeStep(dt){
  if(b.wheels){for(const w of b.wheels){w.spin.rotation.x+=b.speed*dt*8.2;if(w.isFront)w.pivot.rotation.y=b.steer*.38}}
  if(b.brakeMat)b.brakeMat.color.setHex(brk||drift?0xff1111:0x991111);
  if(b.spray){const wet=clamp(U.uRain.value*1.2,0,1)*clamp((abs(b.speed)-2)/7,0,1);b.spray.material.opacity=wet*.42;if(wet>.04){const p=b.spPos,v=b.spVel;for(let i=0;i<p.length;i+=3){p[i+1]+=v[i+1]*dt;p[i+2]+=v[i+2]*dt*(.6+abs(b.speed)*.12);if(p[i+2]<-1.35||p[i+1]>.38){p[i]=(i%6?-.23:.23)+rr(-.06,.06);p[i+1]=.02;p[i+2]=-.34}}b.spray.geometry.attributes.position.needsUpdate=true}}
- // traffic collisions & near-miss combo game loop
+ // traffic collisions (oriented bounding box so vehicles only crash when actually touching) & near-miss combo
  b.hitCd=Math.max(0,b.hitCd-dt);
  if(b.comboT>0){b.comboT-=dt;if(b.comboT<=0){b.combo=1;$('#bhComboWrap').style.display='none'}}
- const pad=isCar?.32:0;
+ const myW=isSuv?.28:isCar?.24:isAuto?.21:.14,myL=isSuv?.58:isCar?.51:isAuto?.34:.28;
+ const pfx=sin(b.yaw),pfz=cos(b.yaw);
  for(const t in fleet){const a=fleet[t];
-  const hw=t==='auto'?.24:/^bus/.test(t)?.38:.30,hl=t==='bus'?1.18:t==='busb'?1.35:t==='auto'?.4:.56;
+  const hw=t==='auto'?.21:/^bus/.test(t)?.32:.24,hl=t==='bus'?1.18:t==='busb'?1.35:t==='auto'?.34:.52;
   for(let i=0;i<a.length;i++){const c=a[i];
-   const dx=b.x-c.x,dz=b.z-c.z;if(abs(dx)>2.9||abs(dz)>2.9)continue;
-   if(abs(b.y-c.y)>1.6)continue;
-   const d=hypot(dx,dz);
-   if(d<hl*.82+hw*.4+pad){
+   const dx=b.x-c.x,dz=b.z-c.z;if(abs(dx)>2.4||abs(dz)>2.4)continue;
+   if(abs(b.y-c.y)>1.4)continue;
+   const ctx=c.tx,ctz=c.tz;
+   // project player displacement into traffic vehicle's local forward/side axes
+   const along=dx*ctx+dz*ctz,side=-dx*ctz+dz*ctx;
+   const ca=abs(pfx*ctx+pfz*ctz),sa=abs(-pfx*ctz+pfz*ctx);
+   const pL=myL*ca+myW*sa,pW=myL*sa+myW*ca;
+   const ox=(hl+pL)-abs(along),oz=(hw+pW)-abs(side);
+   if(ox>0&&oz>0){
     if(b.hitCd<=0&&abs(b.speed)>1.8){
      b.hitCd=.55;b.shake=.45;b.combo=1;b.comboT=0;$('#bhComboWrap').style.display='none';
      bikeToast('CRASH!',true);
      $('#bikeFlash').classList.add('on');clearTimeout(flashT);flashT=setTimeout(()=>$('#bikeFlash').classList.remove('on'),160);
     }
-    const push=(hl*.82+hw*.4+pad-d)+.08,inv=d>1e-4?1/d:1;
-    b.x+=dx*inv*push;b.z+=dz*inv*push;b.speed*=-.35;
-   }else if(d<hl+1.35+pad&&abs(b.speed)>5.2&&!b.nearSet.has(c)){
+    if(ox<oz){
+     const s=along<0?-1:1,m=ox+.02;
+     b.x+=ctx*s*m;b.z+=ctz*s*m;b.speed*=-.3;
+    }else{
+     const s=side<0?-1:1,m=oz+.02;
+     b.x+=-ctz*s*m;b.z+=ctx*s*m;b.speed*=.82;
+    }
+   }else if(ox>-.45&&oz>-.9&&abs(b.speed)>5.2&&!b.nearSet.has(c)){
     b.nearSet.add(c);
     const pts=100*b.combo;b.score+=pts;b.combo=Math.min(10,b.combo+1);b.comboT=4;
     if(b.score>bikeBest){bikeBest=b.score;try{localStorage.setItem('mumbaiBikeBest',String(bikeBest))}catch(e){}}
